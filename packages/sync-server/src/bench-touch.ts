@@ -1,1 +1,1 @@
-export const BENCH_TOUCH = "2026-12-16-gh24-vercel-docker-medium-r1-071647";
+export const BENCH_TOUCH = "2026-12-16-gh24-vercel-docker-medium-r2-072202";
