@@ -138,7 +138,19 @@ const benchVersion = {
   deployment: process.env.RAILWAY_DEPLOYMENT_ID || 'unknown',
   touch: BENCH_TOUCH,
 };
+// Workaround: Railway sometimes drops the first lines that a container prints, the markers included. The first
+// /version request comes after the app is up, and Railway keeps lines printed that late, so print both markers again
+// with their original times. The parsers use the first copy of each marker.
+let benchListeningMs: number | null = null;
+let benchMarkersReprinted = false;
+function reprintBenchMarkers() {
+  if (benchMarkersReprinted) return;
+  benchMarkersReprinted = true;
+  if (process.env.BENCH_START_MS) console.log(`::bench::start ${process.env.BENCH_START_MS}`);
+  if (benchListeningMs) console.log(`::bench::listening ${benchListeningMs}`);
+}
 app.get('/version', (_req, res) => {
+  reprintBenchMarkers();
   res.status(200).json(benchVersion);
 });
 
@@ -213,7 +225,8 @@ export function parseHTTPSConfig(value: string) {
 
 function sendServerStartedMessage() {
   // The benchmark parsers read this marker as the end of app boot.
-  console.log(`::bench::listening ${Date.now()}`);
+  benchListeningMs = Date.now();
+  console.log(`::bench::listening ${benchListeningMs}`);
   // Signify to any parent process that the server has started. Used in electron desktop app
   // oxlint-disable-next-line typescript/ban-ts-comment
   // @ts-ignore-error electron types
