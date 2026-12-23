@@ -1,1 +1,1 @@
-export const BENCH_TOUCH = "2026-12-23-gh32-fly-docker-medium-r2-065508";
+export const BENCH_TOUCH = "2026-12-23-gh32-fly-docker-medium-r3-065811";
